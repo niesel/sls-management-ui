@@ -1,5 +1,5 @@
-import React from 'react';
-import { Button } from 'react-bootstrap';
+import React, { useState } from 'react';
+import { Button, Modal } from 'react-bootstrap';
 import { StreamId } from '../../types/api.types';
 
 // Props for PlayerIdItem component
@@ -15,7 +15,15 @@ export const PlayerIdItem: React.FC<PlayerIdItemProps> = ({
   onShowUrls,
   onDelete
 }) => {
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const handleShowDeleteModal = () => setShowDeleteModal(true);
+  const handleHideDeleteModal = () => setShowDeleteModal(false);
+  const handleConfirmDelete = () => {
+    onDelete?.(streamId.player);
+    handleHideDeleteModal();
+  };
   return (
+    <>
     <div className="player-id-item d-flex justify-content-between align-items-center p-2 rounded mb-1 gap-2">
       <div className="d-flex align-items-center gap-2" style={{minWidth: 0}}>
         <code className="text-primary publisher-card-player-name">{streamId.player}</code>
@@ -38,7 +46,7 @@ export const PlayerIdItem: React.FC<PlayerIdItemProps> = ({
             variant="link"
             size="sm"
             className="text-danger p-1"
-            onClick={() => onDelete(streamId.player)}
+            onClick={handleShowDeleteModal}
             title="Delete Player ID"
           >
             <i className="bi bi-trash"></i>
@@ -46,5 +54,22 @@ export const PlayerIdItem: React.FC<PlayerIdItemProps> = ({
         )}
       </div>
     </div>
+    <Modal
+      show={showDeleteModal}
+      onHide={handleHideDeleteModal}
+      centered
+    >
+      <Modal.Header closeButton>
+        <Modal.Title>Confirm Deletion</Modal.Title>
+      </Modal.Header>
+      <Modal.Body>
+        Are you sure you want to delete <strong>{streamId.player}</strong>?
+      </Modal.Body>
+      <Modal.Footer>
+        <Button variant="secondary" onClick={handleHideDeleteModal}>Cancel</Button>
+        <Button variant="danger" onClick={handleConfirmDelete}>Delete</Button>
+      </Modal.Footer>
+    </Modal>
+    </>
   );
-}; 
+};
